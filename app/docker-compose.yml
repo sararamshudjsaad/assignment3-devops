@@ -34,3 +34,4 @@ networks:
   app-network:
 volumes:
   mysql-data:
+# 3-Tier application: Nginx, Flask API, MySQL
