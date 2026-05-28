@@ -1,3 +1,4 @@
+# Flask API for Assignment 3
 from flask import Flask, jsonify, request
 import mysql.connector
 import os
