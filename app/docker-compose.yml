@@ -1,7 +1,10 @@
 version: '3.8'
+
 services:
   mysql:
     image: mysql:8.0
+    container_name: mysql
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpass
       MYSQL_DATABASE: flaskdb
@@ -11,27 +14,46 @@ services:
       - mysql-data:/var/lib/mysql
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   flask-api:
     build: ./flask-api
+    container_name: flask-api
+    restart: unless-stopped
     environment:
       DB_HOST: mysql
       DB_USER: flaskuser
       DB_PASSWORD: flaskpass
       DB_NAME: flaskdb
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
     networks:
       - app-network
+    ports:
+      - "5000:5000"
+
   nginx:
     build: ./nginx
+    container_name: nginx
+    restart: unless-stopped
     ports:
       - "80:80"
     depends_on:
       - flask-api
     networks:
       - app-network
+
 networks:
   app-network:
+    external: true
+    name: assignment3-net
+
 volumes:
   mysql-data:
-# 3-Tier application: Nginx, Flask API, MySQL
+    external: true
+    name: mysql-data
